@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Status Reparație</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+.card { border:1px solid #ccc; padding:15px; margin-top:20px; display:none; }
+input, button { padding: 8px; font-size: 14px; }
+button { margin-left: 10px; }
+</style>
+</head>
+<body>
+<h2>Verificare status reparație</h2>
+
+<input id="code" placeholder="Introdu codul">
+<button id="checkBtn">Verifică</button>
+
+<div id="result" class="card"></div>
+
+<!-- Supabase UMD corect -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  // ⚡ Configurează proiectul tău
+  const supabaseUrl = 'https://idrmckbjqzsygcrtkpoe.supabase.co';
+  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlkcm1ja2JqcXpzeWdjcnRrcG9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc5ODA4NzIsImV4cCI6MjA4MzU1Njg3Mn0.zLFeqUUj3oypqKmErS9Dxld77m7VGWZPdlsWWjHr8lw';
+
+  // UMD folosește supabaseJs
+  const supabase = supabaseJs.createClient(supabaseUrl, supabaseKey);
+
+  async function check() {
+    const code = document.getElementById('code').value.trim();
+    if(!code) return alert('Introduceți codul');
+
+    // fetch din Supabase
+    const { data, error } = await supabase
+      .from('repairs')
+      .select('*')
+      .eq('code', code)
+      .single();
+
+    const result = document.getElementById('result');
+    if(error || !data){
+      result.style.display='block';
+      result.innerHTML = '<b>Cod inexistent sau eroare</b>';
+      console.log('Error:', error);
+      return;
+    }
+
+    result.style.display='block';
+    result.innerHTML = `
+      <b>Status:</b> ${data.status} <br>
+      <b>Mesaj:</b> ${data.message} <br>
+      <small>Actualizat: ${data.updated_at}</small>
+    `;
+    console.log('Data:', data);
+  }
+
+  // Atașează funcția butonului
+  document.getElementById('checkBtn').addEventListener('click', check);
+</script>
+</body>
+</html>
